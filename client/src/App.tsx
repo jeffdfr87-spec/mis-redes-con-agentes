@@ -37,6 +37,7 @@ export function App() {
     isBusy,
     geminiConfigured,
     openaiConfigured,
+    externalProvider,
     agents,
     logs,
     posts,
@@ -106,10 +107,10 @@ export function App() {
                 ? 'border-teal-500/30 bg-teal-500/10 text-teal-300'
                 : 'border-slate-700 bg-slate-900 text-slate-400'
             }`}
-            title="Agrega OPENAI_API_KEY en Render para que Alex use ChatGPT real"
+            title="Agrega OPENCODE_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY u OPENAI_API_KEY en Render"
           >
             <Bot className="h-3.5 w-3.5" />
-            {openaiConfigured ? 'ChatGPT Activo' : 'ChatGPT (Respaldo)'}
+            {externalProvider ? `${externalProvider} Activo` : '2ª IA (Respaldo)'}
           </span>
 
           <span

@@ -1,6 +1,10 @@
 import { AGENTS, getAgentById } from './registry.js';
 import { generateStructuredJSON, isGeminiConfigured } from './geminiClient.js';
-import { generateOpenAIJSON, isOpenAIConfigured } from './openaiClient.js';
+import {
+  generateOpenAIJSON,
+  getExternalProviderName,
+  isOpenAIConfigured
+} from './openaiClient.js';
 import { createSocialPost } from '../connectors/social.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -36,6 +40,7 @@ export class OfficeOrchestrator {
       isBusy: this.isBusy,
       geminiConfigured: isGeminiConfigured(),
       openaiConfigured: isOpenAIConfigured(),
+      externalProvider: getExternalProviderName(),
       agents: Array.from(this.agentStates.values()),
       tasks: this.tasks.slice(0, 10),
       logs: this.logs.slice(0, 60)

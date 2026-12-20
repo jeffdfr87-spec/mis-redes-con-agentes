@@ -14,7 +14,7 @@ import {
   updateSocialPost
 } from './connectors/social.js';
 import { isGeminiConfigured } from './agents/geminiClient.js';
-import { isOpenAIConfigured } from './agents/openaiClient.js';
+import { getExternalProviderName, isOpenAIConfigured } from './agents/openaiClient.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -55,6 +55,7 @@ app.get('/api/health', (_req, res) => {
     ok: true,
     geminiConfigured: isGeminiConfigured(),
     openaiConfigured: isOpenAIConfigured(),
+    externalProvider: getExternalProviderName(),
     socialStatus: getSocialStatus()
   });
 });
