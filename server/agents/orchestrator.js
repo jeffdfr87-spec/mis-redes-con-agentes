@@ -25,6 +25,9 @@ export class OfficeOrchestrator {
         currentTask: 'Disponible en su estación'
       });
     }
+
+    this.ambientRunning = false;
+    this.startAmbientLife();
   }
 
   getSnapshot() {
@@ -521,5 +524,143 @@ Devuelve un JSON válido con esta estructura exacta:
     } finally {
       this.isBusy = false;
     }
+  }
+
+  /**
+   * Ciclo de vida automática ambiental: mantiene la oficina viva cuando no hay
+   * una solicitud del usuario en ejecución (tecleando, revisando métricas y
+   * haciendo consultas breves entre escritorios).
+   */
+  startAmbientLife() {
+    if (this.ambientRunning) return;
+    this.ambientRunning = true;
+
+    const ambientTasks = {
+      strategist: [
+        'Revisando calendario editorial de la semana',
+        'Evaluando objetivos de alcance IG y TikTok',
+        'Monitoreando actividad del equipo'
+      ],
+      content_ig: [
+        'Respondiendo comentarios recientes en IG',
+        'Probando ideas de captions para carruseles',
+        'Revisando guardados del último Reel'
+      ],
+      content_tt: [
+        'Explorando audios virales en TikTok',
+        'Ajustando hooks de primeros 3 segundos',
+        'Analizando retención de videos cortos'
+      ],
+      creative: [
+        'Bocetando portadas de alto contraste',
+        'Probando paletas visuales para Reels',
+        'Preparando prompts visuales de campaña'
+      ],
+      analyst: [
+        'Midiendo horas pico de audiencia',
+        'Comparando CTR de hashtags recientes',
+        'Actualizando reporte de tendencias'
+      ]
+    };
+
+    const ambientChats = [
+      {
+        from: 'content_ig',
+        to: 'analyst',
+        q: 'Elena, ¿subió el alcance de los carruseles hoy?',
+        a: 'Sí Mateo, +18% entre las 19:00 y 21:00.'
+      },
+      {
+        from: 'content_tt',
+        to: 'creative',
+        q: 'Lucas, ¿qué fondo recomiendas para el próximo TikTok?',
+        a: 'Luz cálida lateral y subtítulos grandes centrados.'
+      },
+      {
+        from: 'strategist',
+        to: 'content_ig',
+        q: 'Mateo, ¿cómo va la cola de publicaciones de IG?',
+        a: 'Todo al día Sofía, listo para nuevas campañas.'
+      },
+      {
+        from: 'creative',
+        to: 'content_tt',
+        q: 'Valentina, ¿te sirvió la portada minimalista?',
+        a: 'Mucho, mejoró la retención en los primeros 3s.'
+      }
+    ];
+
+    const loop = async () => {
+      while (this.ambientRunning) {
+        await sleep(4200);
+        if (this.isBusy) continue;
+
+        try {
+          const doWalkChat = Math.random() < 0.38;
+
+          if (doWalkChat) {
+            const chat = ambientChats[Math.floor(Math.random() * ambientChats.length)];
+            const fromAg = getAgentById(chat.from);
+            const toAg = getAgentById(chat.to);
+            if (!fromAg || !toAg || this.isBusy) continue;
+
+            await this.walkToAgent(chat.from, chat.to, chat.q);
+            if (this.isBusy) continue;
+
+            this.updateAgent(chat.to, {
+              status: 'consulting',
+              bubble: chat.a,
+              bubbleType: 'answer',
+              talkingTo: chat.from,
+              currentTask: `Conversando con ${fromAg.name}`
+            });
+            await sleep(2400);
+            if (this.isBusy) continue;
+
+            this.updateAgent(chat.to, {
+              status: 'working',
+              bubble: '',
+              talkingTo: null,
+              currentTask: ambientTasks[chat.to][0]
+            });
+
+            await this.returnToDesk(chat.from);
+            if (this.isBusy) continue;
+
+            this.updateAgent(chat.from, {
+              status: 'idle',
+              bubble: '',
+              talkingTo: null,
+              currentTask: 'Disponible en su estación'
+            });
+          } else {
+            // Varios agentes se ven tecleando / analizando en sus escritorios
+            const randomAgent = AGENTS[Math.floor(Math.random() * AGENTS.length)];
+            const lines = ambientTasks[randomAgent.id] || ['Trabajando en su estación'];
+            const line = lines[Math.floor(Math.random() * lines.length)];
+
+            this.updateAgent(randomAgent.id, {
+              status: Math.random() < 0.65 ? 'working' : 'thinking',
+              bubble: line,
+              bubbleType: 'info',
+              currentTask: line
+            });
+
+            await sleep(3200);
+            if (this.isBusy) continue;
+
+            this.updateAgent(randomAgent.id, {
+              status: 'idle',
+              bubble: '',
+              currentTask: 'Disponible en su estación'
+            });
+          }
+        } catch {
+          // Ignorar errores transitorios del ciclo ambiental
+        }
+      }
+    };
+
+    loop();
   }
 }
