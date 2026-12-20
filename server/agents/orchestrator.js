@@ -1,5 +1,6 @@
 import { AGENTS, getAgentById } from './registry.js';
 import { generateStructuredJSON, isGeminiConfigured } from './geminiClient.js';
+import { generateOpenAIJSON, isOpenAIConfigured } from './openaiClient.js';
 import { createSocialPost } from '../connectors/social.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -34,6 +35,7 @@ export class OfficeOrchestrator {
     return {
       isBusy: this.isBusy,
       geminiConfigured: isGeminiConfigured(),
+      openaiConfigured: isOpenAIConfigured(),
       agents: Array.from(this.agentStates.values()),
       tasks: this.tasks.slice(0, 10),
       logs: this.logs.slice(0, 60)
@@ -176,12 +178,24 @@ export class OfficeOrchestrator {
       message: question
     });
 
-    // Generar respuesta real con Gemini si está disponible
+    // Generar respuesta real con OpenAI (ChatGPT) o Gemini según el proveedor del agente
     let answer = fallbackAnswer;
-    const aiResp = await generateStructuredJSON({
-      systemInstruction: helper.systemPrompt,
-      prompt: `${requester.name} (${requester.role}) está bloqueado y te pregunta: "${question}". Responde en JSON con {"answer": "respuesta concreta y útil en máximo 28 palabras"}.`
-    });
+    const consultPrompt = `${requester.name} (${requester.role}) está bloqueado y te pregunta: "${question}". Responde en JSON con {"answer": "respuesta concreta y útil en máximo 28 palabras"}.`;
+    let aiResp = null;
+
+    if (helper.provider === 'openai') {
+      aiResp = await generateOpenAIJSON({
+        systemInstruction: helper.systemPrompt,
+        prompt: consultPrompt
+      });
+    }
+    if (!aiResp) {
+      aiResp = await generateStructuredJSON({
+        systemInstruction: helper.systemPrompt,
+        prompt: consultPrompt
+      });
+    }
+
     if (aiResp?.answer) {
       answer = aiResp.answer;
     } else {
@@ -501,7 +515,33 @@ Devuelve un JSON válido con esta estructura exacta:
         });
       }
 
-      // Paso 4: Sofía aprueba y cierra
+      // Paso 4: Colaboración con Alex (ChatGPT) para potenciar hooks y cierre
+      const gptLeadId = plan.includeTikTok ? 'content_tt' : 'content_ig';
+      const gptBoost = await this.consultPeer({
+        requesterId: gptLeadId,
+        helperId: 'openai_collab',
+        blockerReason: 'Buscando un hook y CTA más persuasivo con ChatGPT',
+        question: `Alex, ¿qué frase de cierre o hook viral de alto impacto recomiendas para "${userRequest.slice(0, 70)}"?`,
+        fallbackAnswer:
+          'Cierra con una pregunta que invite a opinar y promete un recurso extra en comentarios.'
+      });
+
+      this.addLog({
+        kind: 'resolution',
+        agentId: 'openai_collab',
+        targetAgentId: gptLeadId,
+        title: 'Aporte de Alex (ChatGPT)',
+        message: gptBoost
+      });
+
+      this.updateAgent(gptLeadId, {
+        status: 'done',
+        bubble: '¡Copy potenciado con ChatGPT!',
+        bubbleType: 'success',
+        currentTask: 'Listo con aporte de ChatGPT'
+      });
+
+      // Paso 5: Sofía aprueba y cierra
       await sleep(1000);
       this.updateAgent('strategist', {
         status: 'done',
@@ -580,10 +620,21 @@ Devuelve un JSON válido con esta estructura exacta:
         'Midiendo horas pico de audiencia',
         'Comparando CTR de hashtags recientes',
         'Actualizando reporte de tendencias'
+      ],
+      openai_collab: [
+        'Optimizando hooks virales con ChatGPT',
+        'Redactando variaciones A/B de copy',
+        'Buscando ángulos persuasivos para el equipo'
       ]
     };
 
     const ambientChats = [
+      {
+        from: 'content_ig',
+        to: 'openai_collab',
+        q: 'Alex, ¿cómo hacemos más irresistible este inicio de caption?',
+        a: 'Abre con un contraste fuerte en la primera línea.'
+      },
       {
         from: 'content_ig',
         to: 'analyst',

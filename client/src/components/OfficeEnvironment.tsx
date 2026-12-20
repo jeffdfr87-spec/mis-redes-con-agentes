@@ -1,4 +1,4 @@
-import { Line, Text } from '@react-three/drei';
+import { Billboard, Line, Text } from '@react-three/drei';
 import type { AgentState } from '../types';
 
 interface OfficeEnvironmentProps {
@@ -74,16 +74,17 @@ function Workstation({
         <meshStandardMaterial color={agent.color} roughness={0.6} />
       </mesh>
 
-      {/* Letrero de estación */}
-      <Text
-        position={[0, 1.62, 0.95]}
-        fontSize={0.18}
-        color={agent.accentColor}
-        anchorX="center"
-        anchorY="middle"
-      >
-        {agent.shortRole.toUpperCase()}
-      </Text>
+      {/* Letrero de estación (siempre mira hacia la cámara) */}
+      <Billboard position={[0, 1.68, 0.95]}>
+        <Text
+          fontSize={0.18}
+          color={agent.accentColor}
+          anchorX="center"
+          anchorY="middle"
+        >
+          {agent.shortRole.toUpperCase()}
+        </Text>
+      </Billboard>
     </group>
   );
 }

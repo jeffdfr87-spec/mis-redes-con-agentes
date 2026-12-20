@@ -5,6 +5,7 @@ interface OfficeSocketState {
   connected: boolean;
   isBusy: boolean;
   geminiConfigured: boolean;
+  openaiConfigured: boolean;
   agents: AgentState[];
   logs: OfficeLog[];
   posts: SocialPost[];
@@ -22,6 +23,7 @@ export function useOfficeSocket() {
     connected: false,
     isBusy: false,
     geminiConfigured: false,
+    openaiConfigured: false,
     agents: [],
     logs: [],
     posts: [],
@@ -62,6 +64,7 @@ export function useOfficeSocket() {
               ...prev,
               isBusy: Boolean(payload.isBusy),
               geminiConfigured: Boolean(payload.geminiConfigured),
+              openaiConfigured: Boolean(payload.openaiConfigured),
               agents: payload.agents || [],
               logs: payload.logs || [],
               posts: payload.posts || [],

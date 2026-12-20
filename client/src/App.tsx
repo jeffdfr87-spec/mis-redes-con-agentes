@@ -36,6 +36,7 @@ export function App() {
     connected,
     isBusy,
     geminiConfigured,
+    openaiConfigured,
     agents,
     logs,
     posts,
@@ -93,10 +94,22 @@ export function App() {
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
                 : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
             }`}
-            title="Configura GEMINI_API_KEY en .env para activar respuestas reales con Gemini"
+            title="Configura GEMINI_API_KEY en Render para activar respuestas reales con Gemini"
           >
             <Cpu className="h-3.5 w-3.5" />
             {geminiConfigured ? 'Gemini API Activa' : 'Modo Simulación IA'}
+          </span>
+
+          <span
+            className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 sm:flex ${
+              openaiConfigured
+                ? 'border-teal-500/30 bg-teal-500/10 text-teal-300'
+                : 'border-slate-700 bg-slate-900 text-slate-400'
+            }`}
+            title="Agrega OPENAI_API_KEY en Render para que Alex use ChatGPT real"
+          >
+            <Bot className="h-3.5 w-3.5" />
+            {openaiConfigured ? 'ChatGPT Activo' : 'ChatGPT (Respaldo)'}
           </span>
 
           <span
@@ -255,7 +268,7 @@ export function App() {
               }`}
             >
               <Users className="h-3.5 w-3.5" />
-              Equipo (5)
+              Equipo ({agents.length || 6})
             </button>
           </div>
 

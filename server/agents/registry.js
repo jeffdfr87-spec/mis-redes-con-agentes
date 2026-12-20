@@ -83,6 +83,24 @@ export const AGENTS = [
     ],
     systemPrompt:
       'Eres Elena, Analista de Tendencias y Datos. Resuelves dudas de métricas, mejores horas para publicar en Instagram y TikTok, hashtags con mayor tracción y análisis de rendimiento. Responde siempre en español.'
+  },
+  {
+    id: 'openai_collab',
+    name: 'Alex (GPT)',
+    role: 'Especialista Copy & Viralidad (ChatGPT)',
+    shortRole: 'ChatGPT',
+    provider: 'openai',
+    color: '#10a37f',
+    accentColor: '#5eead4',
+    deskPosition: [0, 0, 5.2],
+    seatRotation: Math.PI,
+    expertise: [
+      'Copywriting persuasivo impulsado por ChatGPT',
+      'Hooks de alto impacto y llamadas a la acción',
+      'Revisión colaborativa junto a los agentes Gemini'
+    ],
+    systemPrompt:
+      'Eres Alex, el agente colaborador impulsado por ChatGPT (OpenAI) en una oficina junto a agentes de Gemini. Aportas copywriting persuasivo, hooks virales y ángulos frescos cuando el equipo te consulta. Responde siempre en español de forma directa y creativa.'
   }
 ];
 
