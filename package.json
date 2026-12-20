@@ -1,0 +1,16 @@
+{
+  "name": "ai-social-office-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Oficina virtual 3D con agentes de IA colaborativos para gestionar Instagram y TikTok",
+  "scripts": {
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server install && npm --prefix client install && npm --prefix client run build",
+    "start": "node server/index.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
