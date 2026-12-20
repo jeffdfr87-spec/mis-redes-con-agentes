@@ -81,7 +81,6 @@ function Workstation({
         color={agent.accentColor}
         anchorX="center"
         anchorY="middle"
-        rotation={[0, Math.PI, 0]}
       >
         {agent.shortRole.toUpperCase()}
       </Text>

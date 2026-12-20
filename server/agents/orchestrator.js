@@ -248,6 +248,7 @@ Devuelve un JSON válido con esta estructura exacta:
     "format": "Carrusel / Reel",
     "caption": "Caption atractivo listo para publicar en Instagram",
     "visualPrompt": "Descripción visual para la imagen/portada",
+    "imagePromptEn": "Detailed English image generation prompt for this Instagram post, photorealistic, high quality, no text",
     "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4"],
     "scheduledTime": "Hoy 19:30"
   },
@@ -256,6 +257,7 @@ Devuelve un JSON válido con esta estructura exacta:
     "format": "Video Corto (30s)",
     "caption": "Descripción corta con CTA para TikTok",
     "script": "Hook (0-3s): ... | Desarrollo: ... | CTA: ...",
+    "imagePromptEn": "Detailed English vertical cover image prompt for this TikTok video, cinematic lighting, no text",
     "hashtags": ["#tiktok", "#parati", "#tendencia"],
     "scheduledTime": "Hoy 20:15"
   },
@@ -398,12 +400,21 @@ Devuelve un JSON válido con esta estructura exacta:
         });
         await sleep(1500);
 
+        const igImagePrompt =
+          plan.instagramPost.imagePromptEn ||
+          plan.instagramPost.visualPrompt ||
+          userRequest;
+        const igMediaUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
+          igImagePrompt
+        )}?width=800&height=800&nologo=true&seed=${Date.now() % 10000}`;
+
         const igPost = createSocialPost({
           platform: 'instagram',
           format: plan.instagramPost.format,
           title: plan.instagramPost.title,
           caption: plan.instagramPost.caption,
           visualPrompt: `${plan.instagramPost.visualPrompt} (${visualTip})`,
+          mediaUrl: igMediaUrl,
           hashtags: plan.instagramPost.hashtags,
           scheduledTime: plan.instagramPost.scheduledTime,
           authorAgentId: 'content_ig'
@@ -453,12 +464,21 @@ Devuelve un JSON válido con esta estructura exacta:
         });
         await sleep(1500);
 
+        const ttImagePrompt =
+          plan.tiktokPost.imagePromptEn ||
+          plan.tiktokPost.title ||
+          userRequest;
+        const ttMediaUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
+          ttImagePrompt
+        )}?width=720&height=1280&nologo=true&seed=${(Date.now() + 7) % 10000}`;
+
         const ttPost = createSocialPost({
           platform: 'tiktok',
           format: plan.tiktokPost.format,
           title: plan.tiktokPost.title,
           caption: plan.tiktokPost.caption,
           script: `${plan.tiktokPost.script}\n[Nota Analítica: ${dataTip}]`,
+          mediaUrl: ttMediaUrl,
           hashtags: plan.tiktokPost.hashtags,
           scheduledTime: plan.tiktokPost.scheduledTime,
           authorAgentId: 'content_tt'

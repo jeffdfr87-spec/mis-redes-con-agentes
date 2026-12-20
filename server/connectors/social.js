@@ -41,6 +41,7 @@ export function createSocialPost(postData) {
     hashtags: Array.isArray(postData.hashtags) ? postData.hashtags : [],
     scheduledTime: postData.scheduledTime || 'Hoy 19:00',
     authorAgentId: postData.authorAgentId || 'strategist',
+    mediaUrl: postData.mediaUrl || '',
     status: 'draft', // 'draft' | 'published_simulated' | 'published_real' | 'error'
     mode: 'simulation',
     metrics: {
